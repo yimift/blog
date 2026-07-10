@@ -1,0 +1,305 @@
+{% extends 'base.html' %}
+{% block title %}个人中心{% endblock %}
+{% block head %}
+    <style>
+        .profile-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 40px;
+            color: white;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            border-radius: 50%;
+            z-index: 0;
+        }
+        .profile-header > * {
+            position: relative;
+            z-index: 1;
+        }
+        .avatar-lg {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid rgba(255,255,255,0.5);
+            object-fit: cover;
+        }
+        .stats-card {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            text-align: center;
+        }
+        .stats-number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #667eea;
+        }
+        .stats-label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 4px;
+        }
+        .blog-card {
+            border: none;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .blog-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        .blog-card-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 48px;
+            flex-shrink: 0;
+        }
+        .blog-card-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .blog-card-body {
+            padding: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .blog-card-title {
+            font-size: 1.15rem;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .blog-card-title:hover {
+            color: #667eea;
+        }
+        .blog-card-footer {
+            padding: 12px 16px;
+            background: #f8f9fa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: auto;
+        }
+        .blog-card-link {
+            text-decoration: none;
+            color: inherit;
+        }
+        .blog-card-link:hover {
+            text-decoration: none;
+        }
+        .stats {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .blog-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .action-btn {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .action-btn.edit {
+            background: #667eea;
+            color: white;
+        }
+        .action-btn.edit:hover {
+            background: #5568d3;
+        }
+        .action-btn.delete {
+            background: #dc3545;
+            color: white;
+        }
+        .action-btn.delete:hover {
+            background: #c82333;
+        }
+    </style>
+{% endblock %}
+{% block main %}
+    <div class="profile-header">
+        <div class="row align-items-center">
+            <div class="col-md-3 text-center text-md-left">
+                {% if user.profile and user.profile.avatar %}
+                    <img src="{{ user.profile.avatar.url }}" class="avatar-lg">
+                {% else %}
+                    <img src="{% static 'image/rere.jpg' %}" class="avatar-lg">
+                {% endif %}
+            </div>
+            <div class="col-md-9">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h1 class="display-4 font-weight-bold">{{ user.username }}</h1>
+                        <p class="text-white/80 mt-2">{{ user.email }}</p>
+                        <div class="mt-4 d-flex gap-4">
+                            <div>
+                                <span class="stats-number text-white">{{ total_blogs }}</span>
+                                <span class="stats-label text-white">博客</span>
+                            </div>
+                            <div>
+                                <span class="stats-number text-white">{{ total_comments }}</span>
+                                <span class="stats-label text-white ">评论</span>
+                            </div>
+                        </div>
+                    </div>
+                    <a href="{% url 'bauth:edit_profile' %}" class="btn btn-white text-white">编辑资料</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="text-xl font-semibold mb-4">我的博客</h2>
+
+    <div class="row justify-content-center g-4">
+        <div class="col-lg-10">
+            <div class="row g-4">
+                {% for blog in blogs %}
+                    <div class="col-sm-6 col-lg-4">
+                        <div class="blog-card">
+                            <a href="{% url 'blog:blog_detail' blog_id=blog.id %}" class="blog-card-link">
+                                <div class="blog-card-image">
+                                    {% if blog.cover_image %}
+                                        <img src="{{ blog.cover_image.url }}" alt="{{ blog.title }}">
+                                    {% else %}
+                                        🥘
+                                    {% endif %}
+                                </div>
+                                <div class="blog-card-body">
+                                    <h3 class="blog-card-title">{{ blog.title }}</h3>
+                                </div>
+                            </a>
+                            <div class="blog-card-footer">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span>{{ blog.category.name }}</span>
+                                </div>
+                                <div class="d-flex align-items-center gap-4">
+                                    <div class="stats">
+                                        <span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" fill="currentColor" viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V1zm2 2v5h6V3H4z"/></svg> {{ blog.comments.count }}</span>
+                                        <span>{{ blog.pub_time|date:"Y-m-d" }}</span>
+                                    </div>
+                                    <div class="blog-actions">
+                                        <button class="action-btn delete" onclick="deleteBlog({{ blog.id }})">删除</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% empty %}
+                    <div class="col-12 text-center py-12">
+                        <div style="font-size: 64px; margin-bottom: 16px;">📝</div>
+                        <h4 class="text-lg font-medium mb-2">暂无博客</h4>
+                        <p class="text-muted">还没有发布博客，快去发布第一篇吧！</p>
+                        <a href="{% url 'blog:pub_blog' %}" class="btn btn-primary mt-4">发布博客</a>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    {% if blogs.has_other_pages %}
+        <div class="mt-8 d-flex justify-content-center">
+            <nav aria-label="Page navigation">
+                <ul class="pagination rounded-lg overflow-hidden shadow-sm">
+                    {% if blogs.has_previous %}
+                        <li class="page-item">
+                            <a class="page-link border-0 px-4 py-2" href="?page={{ blogs.previous_page_number }}">上一页</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link border-0 px-4 py-2 text-muted">上一页</span>
+                        </li>
+                    {% endif %}
+
+                    {% for i in blogs.paginator.page_range %}
+                        {% if blogs.number == i %}
+                            <li class="page-item active">
+                                <span class="page-link border-0 px-4 py-2 bg-primary text-white">{{ i }}</span>
+                            </li>
+                        {% elif i > blogs.number|add:'-3' and i < blogs.number|add:'3' %}
+                            <li class="page-item">
+                                <a class="page-link border-0 px-4 py-2" href="?page={{ i }}">{{ i }}</a>
+                            </li>
+                        {% endif %}
+                    {% endfor %}
+
+                    {% if blogs.has_next %}
+                        <li class="page-item">
+                            <a class="page-link border-0 px-4 py-2" href="?page={{ blogs.next_page_number }}">下一页</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link border-0 px-4 py-2 text-muted">下一页</span>
+                        </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+    {% endif %}
+{% endblock %}
+{% block extra_js %}
+    <script>
+        function deleteBlog(blogId) {
+            if (confirm('确定要删除这篇博客吗？')) {
+                fetch('/blog/delete/' + blogId + '/', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRFToken': '{{ csrf_token }}',
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.code === 200) {
+                        location.reload();
+                    } else {
+                        alert(data.message);
+                    }
+                })
+                .catch(error => {
+                    alert('删除失败，请重试');
+                });
+            }
+        }
+    </script>
+{% endblock %}

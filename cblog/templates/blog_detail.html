@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block head %}
+    <link rel="stylesheet" href="{% static 'highlight/styles/default.min.css' %}">
+    <script  src="{% static 'highlight/highlight.min.js' %}"></script>
+    <style>
+        .blog-cover {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .blog-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 16px;
+        }
+        .blog-meta {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #eee;
+        }
+        .blog-content {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #444;
+        }
+        .blog-content img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            margin: 16px 0;
+        }
+        .blog-content pre {
+            background: #f8f9fa;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+        .category-tag {
+            background: #667eea;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+    </style>
+{% endblock %}
+
+{% block title %}{{ blog.title }} - 御膳房{% endblock %}
+{% block main %}
+    {% if blog.cover_image %}
+        <img src="{{ blog.cover_image.url }}" class="blog-cover">
+    {% endif %}
+
+    <h1 class="blog-title">{{ blog.title }}</h1>
+
+    <div class="blog-meta">
+        <span class="category-tag">{{ blog.category.name }}</span>
+        <div class="d-flex align-items-center gap-2">
+            <img src="{% static 'image/rere.jpg' %}" class="rounded-circle" width="32" height="32">
+            <span>{{ blog.author.username }}</span>
+        </div>
+        <span>{{ blog.pub_time|date:"Y年m月d日 H时i分" }}</span>
+        <span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16"><path d="M2 1a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V1zm2 2v5h6V3H4z"/></svg> {{ blog.comments.count }}</span>
+    </div>
+
+    <div class="blog-content">
+        {{ blog.content|safe }}
+    </div>
+    <hr>
+    <div class="mt-2">
+        <h3>评论（{{ blog.comments.all|length }}）</h3>
+        <form action="{% url 'blog:pub_comment' %}" method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="blog_id" value="{{ blog.id }}">
+            <div class="mt-2">
+                <input type="text" class="form-control" placeholder="请输入评论" name="content">
+            </div>
+            <div class="text-end mt-2"> <!-- text-end 里面的文字会放到右边 -->
+                <button type="submit" class="btn btn-primary">评论</button>
+            </div>
+        </form>
+    </div>
+    <div class="mt-2">
+        <ul class="list-group">
+            {%  for comment in blog.comments.all %}
+                <li class="list-group-item mb-2">
+                    <div class="d-flex justify-content-between">
+                        <div class="user-info">
+                            <img src="{% static 'image/rere.jpg' %}" class="rounded-circle" width="40" height="40">
+                            <span class="ms-2">{{ comment.author.username}}</span>
+                        </div>
+                        <div class="creat-time" style="line-height:40px">{{ comment.pub_time|date:"Y年m月d日 H时i分"}}</div>
+                    </div>
+                    <div class="mt-2">{{ comment.content}}</div>
+                </li>
+            {%  endfor%}
+
+
+        </ul>
+    </div>
+    <script>
+    hljs.highlightALL();
+    </script>
+{% endblock %}
+

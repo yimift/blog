@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}编辑个人信息{% endblock %}
+{% block head %}
+    <style>
+        .profile-form {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        .avatar-preview {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid #667eea;
+            margin-bottom: 20px;
+        }
+    </style>
+{% endblock %}
+{% block main %}
+    <div class="profile-form">
+        <h1 class="text-center mb-6">编辑个人信息</h1>
+        
+        <form action="" method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+            
+            <div class="text-center mb-6">
+                {% if profile.avatar %}
+                    <img src="{{ profile.avatar.url }}" class="avatar-preview">
+                {% else %}
+                    <img src="{% static 'image/rere.jpg' %}" class="avatar-preview">
+                {% endif %}
+                <div class="mt-4">
+                    <label for="avatar" class="btn btn-primary">更换头像</label>
+                    <input type="file" id="avatar" name="avatar" style="display: none;">
+                </div>
+            </div>
+            
+            <div class="form-group mb-4">
+                <label for="username">用户名</label>
+                <input type="text" class="form-control" name="username" id="username" value="{{ user.username }}" placeholder="请输入用户名">
+            </div>
+            
+            <div class="form-group mb-4">
+                <label for="email">邮箱</label>
+                <input type="email" class="form-control" name="email" id="email" value="{{ user.email }}" placeholder="请输入邮箱">
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block">保存修改</button>
+            <a href="{% url 'bauth:profile' %}" class="btn btn-secondary btn-block mt-2">取消</a>
+        </form>
+    </div>
+{% endblock %}
+{% block extra_js %}
+    <script>
+        $('#avatar').change(function(e) {
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                $('.avatar-preview').attr('src', e.target.result);
+            };
+            reader.readAsDataURL(e.target.files[0]);
+        });
+    </script>
+{% endblock %}
