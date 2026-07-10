@@ -124,11 +124,3 @@ AI_MODEL=deepseek-ai/DeepSeek-V4-Flash
 6. **修改资料**：在个人中心点击「编辑资料」按钮，修改用户名、邮箱和头像
 7. **删除博客**：在个人中心点击博客卡片的「删除」按钮删除博客
 
-## 📄 License
-
-MIT License
-
-## 🤝 贡献
-
-欢迎提交 Issue 和 Pull Request！
-
