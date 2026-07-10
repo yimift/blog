@@ -114,27 +114,6 @@ AI_API_KEY=your_api_key
 AI_BASE_URL=https://api-inference.modelscope.cn/v1
 AI_MODEL=deepseek-ai/DeepSeek-V4-Flash
 ```
-
-## 🚀 部署说明
-
-### 开发环境
-
-直接运行开发服务器即可：
-```bash
-python manage.py runserver
-```
-
-### 生产环境
-
-推荐使用 Gunicorn + Nginx：
-```bash
-# 安装 Gunicorn
-pip install gunicorn
-
-# 启动 Gunicorn
-gunicorn cblog.wsgi:application --bind 0.0.0.0:8000
-```
-
 ## 📝 使用说明
 
 1. **注册账号**：访问首页，点击注册按钮，输入用户名、邮箱、密码和验证码
