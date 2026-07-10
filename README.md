@@ -132,6 +132,3 @@ MIT License
 
 欢迎提交 Issue 和 Pull Request！
 
-## 📧 联系方式
-
-如有问题，欢迎联系：yimift@qq.com
